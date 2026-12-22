@@ -8,8 +8,7 @@ It streams thousands of stations from the community-driven
 song from ICY metadata, keeps a history of played tracks and integrates with the
 Plasma media controls via MPRIS.
 
-![Screenshot: Station search](screenshots/search.png)
-_(Screenshots will be added soon)_
+![Screenshot: Station search](Bildschirmfoto_20261222_113643.png)
 
 ## Features
 
