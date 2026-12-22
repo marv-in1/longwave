@@ -33,6 +33,7 @@ class GstPlayer : public QObject
     Q_PROPERTY(QString artist READ artist NOTIFY currentTrackChanged)
     Q_PROPERTY(QString stationName READ stationName NOTIFY stationChanged)
     Q_PROPERTY(QString stationUuid READ stationUuid NOTIFY stationChanged)
+    Q_PROPERTY(QString stationFavicon READ stationFavicon NOTIFY stationChanged)
     Q_PROPERTY(QString streamUrl READ streamUrl NOTIFY stationChanged)
     Q_PROPERTY(bool paused READ isPaused NOTIFY stateChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
@@ -52,6 +53,8 @@ public:
     [[nodiscard]] QString artist() const;
     [[nodiscard]] QString stationName() const;
     [[nodiscard]] QString stationUuid() const;
+    // Logo/Favicon des aktuellen Senders (radio-browser-Daten), leer ohne Station
+    [[nodiscard]] QString stationFavicon() const;
     // Aktuelle Stream-URL (leer ohne Station) – u. a. für MPRIS xesam:url
     [[nodiscard]] QString streamUrl() const;
     // true, wenn die Wiedergabe vom Nutzer pausiert ist (Pipeline PAUSED,
@@ -66,6 +69,10 @@ public:
     // Sender übernehmen OHNE Wiedergabe (Restore beim Start, wie Shortwave)
     Q_INVOKABLE void setStation(const Station &station);
     Q_INVOKABLE void togglePlayPause();
+    // Explizite Intents für die „Jetzt läuft“-Seite (Play startet weiter,
+    // Pause pausiert – kein Toggle, damit die Buttons vorhersehbar sind)
+    Q_INVOKABLE void play();
+    Q_INVOKABLE void pause();
     Q_INVOKABLE void stop();
     Q_INVOKABLE void increaseVolume();
     Q_INVOKABLE void decreaseVolume();

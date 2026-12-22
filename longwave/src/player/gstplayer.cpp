@@ -141,6 +141,11 @@ QString GstPlayer::stationUuid() const
     return m_station.uuid;
 }
 
+QString GstPlayer::stationFavicon() const
+{
+    return m_station.favicon;
+}
+
 QString GstPlayer::streamUrl() const
 {
     return m_station.streamUrl();
@@ -319,13 +324,36 @@ void GstPlayer::togglePlayPause()
     }
 }
 
+void GstPlayer::play()
+{
+    // Intent-getrieben (D-027): nur wenn geparkt/pausiert und ein Sender da ist
+    if (!m_playing && m_hasStation) {
+        togglePlayPause();
+    }
+}
+
+void GstPlayer::pause()
+{
+    if (m_playing) {
+        togglePlayPause();
+    }
+}
+
 void GstPlayer::stop()
 {
+    const bool wasPaused = m_paused;
     gst_element_set_state(m_pipeline, GST_STATE_NULL);
     m_paused = false; // Stopp ist keine Pause (MPRIS: "Stopped")
     endTrack();
     setPlaying(false);
     setLoading(false);
+    // Aus PAUSED heraus ändert stop() m_paused, ohne dass setPlaying ein
+    // stateChanged auslöst (playing ist dort bereits false). Ohne das
+    // explizite Signal bleiben QML-Bindings (paused) und MPRIS-
+    // PlaybackStatus fälschlich auf "Paused" stehen (NP-Test gefunden).
+    if (wasPaused) {
+        Q_EMIT stateChanged();
+    }
 }
 
 void GstPlayer::increaseVolume()

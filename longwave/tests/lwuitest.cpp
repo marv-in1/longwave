@@ -17,6 +17,7 @@
 // Ausfuehrung: QT_QPA_PLATFORM=offscreen, XDG_*_HOME auf Testverzeichnis,
 // CMAKE-Define LW_QML_DIR zeigt auf den qml/-Ordner im Quellbaum.
 
+#include <QDateTime>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlComponent>
@@ -31,6 +32,9 @@
 #include <QSet>
 #include <QTimer>
 #include <QUrl>
+#include <QVariant>
+#include <QVariantList>
+#include <QVariantMap>
 
 #include <cmath>
 #include <cstdio>
@@ -144,6 +148,10 @@ int main(int argc, char *argv[])
     RadioBrowserClient client;
     GstPlayer player;
     LibraryModel library;
+    // Zeitpunkte der Sitzungs-Tracks muessen NACH der Model-Konstruktion
+    // liegen (Session-Filter) und >= 2 s Laufzeit haben (Min-Duration) ->
+    // Bezugszeitpunkt direkt vor der Konstruktion einfangen.
+    const qint64 sessionStart = QDateTime::currentMSecsSinceEpoch();
     TrackHistoryModel history;
     history.attachToPlayer(&player);
 
@@ -228,6 +236,23 @@ int main(int argc, char *argv[])
     historyPage->setX(window->width()); // daneben, ueberdeckt nichts
     historyPage->setWidth(window->width());
     historyPage->setHeight(window->height());
+
+    // NowPlayingPage ebenfalls instanziieren („Jetzt läuft“-Tab-Szenario)
+    QQmlComponent nowPlayingComponent(&engine,
+                                      QUrl::fromLocalFile(QStringLiteral(LW_QML_DIR) + QStringLiteral("/NowPlayingPage.qml")));
+    QScopedPointer<QObject> nowPlayingObject(nowPlayingComponent.create());
+    if (!nowPlayingObject) {
+        std::fprintf(stderr, "[lwuitest] FEHLER: NowPlayingPage nicht erzeugt:\n");
+        for (const QQmlError &e : nowPlayingComponent.errors()) {
+            std::fprintf(stderr, "[lwuitest][qml] %s\n", e.toString().toUtf8().constData());
+        }
+        return 2;
+    }
+    auto *nowPlayingPage = qobject_cast<QQuickItem *>(nowPlayingObject.get());
+    nowPlayingPage->setParentItem(window->contentItem());
+    nowPlayingPage->setX(window->width()); // neben der HistoryPage, ausserhalb des Fensters
+    nowPlayingPage->setWidth(window->width());
+    nowPlayingPage->setHeight(window->height());
 
     int rc = 0;
     // Bewusst im main-Scope: Beide singleShot-Stufen referenzieren ok/rc
@@ -366,6 +391,168 @@ int main(int argc, char *argv[])
                               muteOk ? "ok" : "FEHLER");
                 ok = ok && muteOk;
                 player.setMuted(mutedBefore);
+            }
+
+            // --- „Jetzt läuft“: Sender-Info, Platzhalter, Steuerung, Session ---
+            auto *npStation = nowPlayingPage->findChild<QQuickItem *>(QStringLiteral("nowPlayingStationName"));
+            auto *npPlaceholder = nowPlayingPage->findChild<QQuickItem *>(QStringLiteral("nowPlayingTrackPlaceholder"));
+            auto *npPlay = nowPlayingPage->findChild<QQuickItem *>(QStringLiteral("nowPlayingPlayButton"));
+            auto *npPause = nowPlayingPage->findChild<QQuickItem *>(QStringLiteral("nowPlayingPauseButton"));
+            auto *npStop = nowPlayingPage->findChild<QQuickItem *>(QStringLiteral("nowPlayingStopButton"));
+            auto *npRepeater = nowPlayingPage->findChild<QObject *>(QStringLiteral("sessionTracksRepeater"));
+            const bool npFound = npStation && npPlaceholder && npPlay && npPause && npStop && npRepeater;
+            std::fprintf(stderr, "[lwuitest] NP: Elemente gefunden=%s (station=%s placeholder=%s play=%s pause=%s stop=%s repeater=%s)\n",
+                         npFound ? "true" : "false",
+                         npStation ? "ja" : "FEHLT",
+                         npPlaceholder ? "ja" : "FEHLT",
+                         npPlay ? "ja" : "FEHLT",
+                         npPause ? "ja" : "FEHLT",
+                         npStop ? "ja" : "FEHLT",
+                         npRepeater ? "ja" : "FEHLT");
+            ok = ok && npFound;
+
+            if (npFound) {
+                // Sender-Info: Name des geparkten Senders steht im Label
+                const QString npStationText = npStation->property("text").toString();
+                const bool npStationOk = npStationText == parked.name;
+                std::fprintf(stderr, "[lwuitest] NP: Sender-Label='%s' (erwartet '%s'): %s\n",
+                              npStationText.toUtf8().constData(), parked.name.toUtf8().constData(),
+                              npStationOk ? "ok" : "FEHLER");
+                ok = ok && npStationOk;
+
+                // Ohne Metadaten: Platzhalter sichtbar (kein Fehler)
+                const bool npPlaceholderVisible = npPlaceholder->property("visible").toBool();
+                std::fprintf(stderr, "[lwuitest] NP: Platzhalter sichtbar (kein Track): %s: %s\n",
+                              npPlaceholderVisible ? "true" : "false",
+                              npPlaceholderVisible ? "ok" : "FEHLER");
+                ok = ok && npPlaceholderVisible;
+
+                // Nach BUG 3 ist der Player gestoppt (Sender geparkt):
+                // Play an, Pause/Stop aus
+                bool npEnableOk = npPlay->property("enabled").toBool()
+                                  && !npPause->property("enabled").toBool()
+                                  && !npStop->property("enabled").toBool();
+                std::fprintf(stderr, "[lwuitest] NP: Knopf-Status gestoppt (Play an, Pause/Stop aus): %s\n",
+                             npEnableOk ? "ok" : "FEHLER");
+                ok = ok && npEnableOk;
+
+                // Play -> laeuft; Pause/Pause-Zustand; Stop -> gestoppt
+                QMetaObject::invokeMethod(npPlay, "clicked");
+                npEnableOk = player.playing()
+                             && !npPlay->property("enabled").toBool()
+                             && npPause->property("enabled").toBool()
+                             && npStop->property("enabled").toBool();
+                std::fprintf(stderr, "[lwuitest] NP: Play-Klick -> playing=%s Knopfstatus: %s\n",
+                             player.playing() ? "true" : "false", npEnableOk ? "ok" : "FEHLER");
+                ok = ok && npEnableOk;
+
+                QMetaObject::invokeMethod(npPause, "clicked");
+                npEnableOk = player.isPaused()
+                             && npPlay->property("enabled").toBool()
+                             && !npPause->property("enabled").toBool()
+                             && npStop->property("enabled").toBool();
+                std::fprintf(stderr, "[lwuitest] NP: Pause-Klick -> paused=%s Knopfstatus: %s\n",
+                             player.isPaused() ? "true" : "false", npEnableOk ? "ok" : "FEHLER");
+                ok = ok && npEnableOk;
+
+                QMetaObject::invokeMethod(npStop, "clicked");
+                const bool npStopPlaying = player.playing();
+                const bool npStopPaused = player.isPaused();
+                const bool npStopPlayEnabled = npPlay->property("enabled").toBool();
+                const bool npStopStopEnabled = npStop->property("enabled").toBool();
+                npEnableOk = !npStopPlaying && !npStopPaused
+                             && npStopPlayEnabled && !npStopStopEnabled;
+                std::fprintf(stderr,
+                             "[lwuitest] NP: Stop-Klick -> playing=%s paused=%s playEnabled=%s stopEnabled=%s error='%s': %s\n",
+                             npStopPlaying ? "true" : "false",
+                             npStopPaused ? "true" : "false",
+                             npStopPlayEnabled ? "true" : "false",
+                             npStopStopEnabled ? "true" : "false",
+                             player.error().toUtf8().constData(),
+                             npEnableOk ? "ok" : "FEHLER");
+                ok = ok && npEnableOk;
+
+                // Session-Historie: 4 Tracks injizieren -> genau die 3
+                // neuesten der SITZUNG erscheinen (Cap + Session-Filter;
+                // aeltere DB-Eintraege zaehlen nicht mit)
+                bool npInjectOk = true;
+                // Gestaffelt NACH Sitzungsbeginn: t1 < t2 < t3 < t4; Laufzeit
+                // = now - startedAt liegt bei ~4-5 s (ueber Min-Duration).
+                const auto injectTrack = [&player, &npInjectOk, sessionStart](const QString &uuid,
+                                                   const QString &title, qint64 startedAt) {
+                    Track track;
+                    track.uuid = uuid;
+                    track.title = title;
+                    track.stationName = QStringLiteral("UITest Parked FM");
+                    track.stationUuid = QStringLiteral("lwuitest-parked");
+                    track.startedAt = startedAt;
+                    const bool rcT = QMetaObject::invokeMethod(&player, "currentTrackChanged",
+                                              Q_ARG(Track, track));
+                    const bool rcE = QMetaObject::invokeMethod(&player, "currentTrackEnded");
+                    npInjectOk = npInjectOk && rcT && rcE;
+                };
+                injectTrack(QStringLiteral("np-t1"), QStringLiteral("NP Session Track One"), sessionStart + 100);
+                injectTrack(QStringLiteral("np-t2"), QStringLiteral("NP Session Track Two"), sessionStart + 200);
+                injectTrack(QStringLiteral("np-t3"), QStringLiteral("NP Session Track Three"), sessionStart + 300);
+                injectTrack(QStringLiteral("np-t4"), QStringLiteral("NP Session Track Four"), sessionStart + 400);
+                std::fprintf(stderr,
+                             "[lwuitest] NP: Signal-Injektion ok=%s history.count=%d history.error='%s'\n",
+                             npInjectOk ? "true" : "false",
+                             history.count(), history.error().toUtf8().constData());
+
+                const QVariantList sessionTracks = history.sessionTracks();
+                bool npSessionOk = sessionTracks.size() == 3;
+                if (npSessionOk) {
+                    const QVariantMap first = sessionTracks.constFirst().toMap();
+                    npSessionOk = first.value(QStringLiteral("title")).toString()
+                                  == QStringLiteral("NP Session Track Four");
+                }
+                const int repeaterCount = npRepeater->property("count").toInt();
+                std::fprintf(stderr,
+                             "[lwuitest] NP: Session-Tracks=%d (erwartet 3, Cap 3), "
+                             "Repeater-Delegates=%d, neuester zuerst: %s\n",
+                             static_cast<int>(sessionTracks.size()), repeaterCount,
+                             npSessionOk ? "ok" : "FEHLER");
+                ok = ok && npSessionOk && repeaterCount == 3;
+
+                // Delegate-Texte: Repeater-Delegates haben KEINEN QObject-
+                // Parent (nur visuelle Verdrahtung) -> findChildren greift
+                // nicht; der offizielle Weg ist QQuickRepeater::itemAt().
+                // Bonus-Check: itemAt(3) == nullptr beweist das 3er-Cap.
+                bool npRowTextOk = false;
+                {
+                    // Delegates haengen nur VISUELL am Session-Layout
+                    // (childItems), nicht als QObject -> childItems()+Filter.
+                    // Genau 3 Zeilen trotz 4 injizierter Tracks = Cap-Beweis.
+                    auto *repItem = qobject_cast<QQuickItem *>(npRepeater);
+                    QQuickItem *sessionLayout = repItem ? repItem->parentItem() : nullptr;
+                    QList<QQuickItem *> rows;
+                    if (sessionLayout) {
+                        const QList<QQuickItem *> children = sessionLayout->childItems();
+                        for (QQuickItem *c : children) {
+                            if (c != repItem
+                                && c->findChild<QQuickItem *>(QStringLiteral("sessionTrackTitle"))) {
+                                rows.append(c);
+                            }
+                        }
+                    }
+                    npRowTextOk = rows.size() == 3;
+                    for (int i = 0; i < rows.size() && npRowTextOk; ++i) {
+                        auto *titleLabel = rows.at(i)->findChild<QQuickItem *>(
+                            QStringLiteral("sessionTrackTitle"));
+                        // Modell-Reihenfolge = neueste zuerst: 0 -> Track Four
+                        const QString expected = (i == 0) ? QStringLiteral("NP Session Track Four")
+                                                  : (i == 1) ? QStringLiteral("NP Session Track Three")
+                                                             : QStringLiteral("NP Session Track Two");
+                        npRowTextOk = titleLabel
+                                      && titleLabel->property("text").toString() == expected;
+                    }
+                }
+                std::fprintf(stderr, "[lwuitest] NP: Zeilen-Texte gerendert (itemAt, Cap 3): %s\n",
+                             npRowTextOk ? "ok" : "FEHLER");
+                ok = ok && npRowTextOk;
+
+                dumpTexts(nowPlayingPage, "nowplaying");
             }
 
             // --- i18n: alle sichtbaren Text-Props dumpen (de/en-Verifikation

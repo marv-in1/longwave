@@ -28,6 +28,7 @@ QString databaseFilePath()
 
 TrackHistoryModel::TrackHistoryModel(QObject *parent)
     : QAbstractListModel(parent)
+    , m_sessionStartedAt(QDateTime::currentMSecsSinceEpoch())
 {
     m_db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("longwave-history"));
     m_db.setDatabaseName(databaseFilePath());
@@ -63,6 +64,11 @@ int TrackHistoryModel::count() const
 QString TrackHistoryModel::error() const
 {
     return m_error;
+}
+
+QVariantList TrackHistoryModel::sessionTracks() const
+{
+    return m_sessionTracks;
 }
 
 int TrackHistoryModel::rowCount(const QModelIndex &parent) const
@@ -227,7 +233,35 @@ void TrackHistoryModel::load()
         m_entries << row;
     }
     endResetModel();
+    updateSessionTracks();
     Q_EMIT countChanged();
+}
+
+void TrackHistoryModel::updateSessionTracks()
+{
+    // „Jetzt läuft“-Seite: die letzten drei ENDEDEN Tracks dieser Sitzung
+    // (der aktuell laufende ist noch pending und erscheint oben als
+    // aktueller Track, nicht doppelt in dieser Liste).
+    QVariantList session;
+    for (const HistoryRow &row : std::as_const(m_entries)) {
+        if (row.track.startedAt < m_sessionStartedAt) {
+            break; // m_entries sind absteigend sortiert -> alles Weitere ist älter
+        }
+        QVariantMap entry;
+        entry.insert(QStringLiteral("title"), row.track.title);
+        entry.insert(QStringLiteral("stationName"), row.track.stationName);
+        entry.insert(QStringLiteral("startedAt"), row.track.startedAt);
+        entry.insert(QStringLiteral("durationSec"), row.durationSec);
+        session << entry;
+        if (session.size() >= 3) {
+            break;
+        }
+    }
+    if (session == m_sessionTracks) {
+        return;
+    }
+    m_sessionTracks = session;
+    Q_EMIT sessionTracksChanged();
 }
 
 int TrackHistoryModel::maxEntries() const

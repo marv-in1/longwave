@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: longwave 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/marv-in1/longwave/issues\n"
-"POT-Creation-Date: 2026-12-22 07:17+0100\n"
+"POT-Creation-Date: 2026-12-22 11:42+0100\n"
 "PO-Revision-Date: 2026-12-22 07:17+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -30,8 +30,8 @@ msgid ""
 "This project is a KDE-native homage to GNOME Shortwave; concepts were ported "
 "under GPL-3.0-or-later."
 msgstr ""
-"Dieses Projekt ist eine KDE-native Hommage an GNOME Shortwave; Konzepte wurden "
-"unter GPL-3.0-or-later portiert."
+"Dieses Projekt ist eine KDE-native Hommage an GNOME Shortwave; Konzepte "
+"wurden unter GPL-3.0-or-later portiert."
 
 #: src/library/librarymodel.cpp:15
 msgid "Library database error: %1"
@@ -41,15 +41,15 @@ msgstr "Datenbankfehler der Mediathek: %1"
 msgid "Invalid station: name and http(s) URL are required"
 msgstr "Ungültiger Sender: Name und http(s)-URL sind erforderlich"
 
-#: src/player/gstplayer.cpp:233
+#: src/player/gstplayer.cpp:238
 msgid "Station cannot be streamed: no valid URL"
 msgstr "Sender kann nicht wiedergegeben werden: keine gültige URL"
 
-#: src/player/gstplayer.cpp:290
+#: src/player/gstplayer.cpp:295
 msgid "Failed to set pipeline to playing"
 msgstr "Wiedergabe konnte nicht gestartet werden"
 
-#: src/player/gstplayer.cpp:547
+#: src/player/gstplayer.cpp:567
 msgid "Unknown GStreamer error"
 msgstr "Unbekannter GStreamer-Fehler"
 
@@ -144,7 +144,9 @@ msgstr "Noch keine Favoriten"
 
 #: qml/LibraryPage.qml:47
 msgid "Star stations in the search page, or add a local station by URL."
-msgstr "Markiere Sender in der Suche als Favorit oder füge einen eigenen Sender per URL hinzu."
+msgstr ""
+"Markiere Sender in der Suche als Favorit oder füge einen eigenen Sender per "
+"URL hinzu."
 
 #: qml/LibraryPage.qml:52
 msgid "Search Stations"
@@ -182,17 +184,75 @@ msgstr "Suchen"
 msgid "Library"
 msgstr "Mediathek"
 
-#: qml/PlayerBar.qml:34
-msgid "Pause"
-msgstr "Pause"
+#: qml/Main.qml:53 qml/NowPlayingPage.qml:21
+msgid "Now Playing"
+msgstr "Jetzt läuft"
 
-#: qml/PlayerBar.qml:34
+#: qml/NowPlayingPage.qml:91
+#| msgid "No stations found"
+msgid "No station selected"
+msgstr "Kein Sender ausgewählt"
+
+#: qml/NowPlayingPage.qml:102
+msgid "Buffering…"
+msgstr "Wird gepuffert…"
+
+#: qml/NowPlayingPage.qml:105
+#| msgid "Play"
+msgid "Playing"
+msgstr "Wiedergabe läuft"
+
+#: qml/NowPlayingPage.qml:108
+#| msgid "Pause"
+msgid "Paused"
+msgstr "Pausiert"
+
+#: qml/NowPlayingPage.qml:110
+#| msgid "Stop"
+msgid "Stopped"
+msgstr "Angehalten"
+
+#: qml/NowPlayingPage.qml:129
+msgid "Current track"
+msgstr "Aktueller Track"
+
+#: qml/NowPlayingPage.qml:162
+msgid "No track information available"
+msgstr "Keine Track-Informationen verfügbar"
+
+#: qml/NowPlayingPage.qml:163
+#| msgid "Nothing played yet"
+msgid "Nothing is playing"
+msgstr "Gerade läuft nichts"
+
+#: qml/NowPlayingPage.qml:165
+msgid "This station does not provide track metadata."
+msgstr "Dieser Sender liefert keine Track-Metadaten."
+
+#: qml/NowPlayingPage.qml:166
+msgid "Select a station from the search to start listening."
+msgstr "Wähle in der Suche einen Sender aus, um loszuhören."
+
+#: qml/NowPlayingPage.qml:180 qml/PlayerBar.qml:34
 msgid "Play"
 msgstr "Wiedergabe"
 
-#: qml/PlayerBar.qml:50
+#: qml/NowPlayingPage.qml:191 qml/PlayerBar.qml:34
+msgid "Pause"
+msgstr "Pause"
+
+#: qml/NowPlayingPage.qml:201 qml/PlayerBar.qml:50
 msgid "Stop"
 msgstr "Stopp"
+
+#: qml/NowPlayingPage.qml:218
+msgid "Recently in this session"
+msgstr "Zuletzt in dieser Sitzung"
+
+#: qml/NowPlayingPage.qml:278
+#| msgid "Played tracks of your radio stations will appear here."
+msgid "Tracks you listened to in this session will appear here."
+msgstr "Titel, die du in dieser Sitzung gehört hast, erscheinen hier."
 
 #: qml/PlayerBar.qml:111
 msgid "Unmute"

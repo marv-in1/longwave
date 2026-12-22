@@ -48,6 +48,11 @@ Kirigami.ApplicationWindow {
                 text: i18n("Recently Played")
                 icon.name: "view-media-recent"
                 onTriggered: root.pageStack.replace(historyPageComponent)
+            },
+            Kirigami.Action {
+                text: i18n("Now Playing")
+                icon.name: "media-playback-playing"
+                onTriggered: root.pageStack.replace(nowPlayingPageComponent)
             }
         ]
     }
@@ -67,5 +72,10 @@ Kirigami.ApplicationWindow {
     Component {
         id: historyPageComponent
         HistoryPage {}
+    }
+
+    Component {
+        id: nowPlayingPageComponent
+        NowPlayingPage {}
     }
 }

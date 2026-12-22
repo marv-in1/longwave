@@ -6,7 +6,7 @@ Shortwave/
 .bootstrap/sysroot/
 
 # Builds & Test-Heimat (XDG-Umleitung)
-build/
+build*/
 .testhome/
 
 # Editor/IDE
@@ -18,3 +18,17 @@ build/
 # Sonstiges
 *.bak
 .directory
+
+# Release-Pakete (liegen lokal bereit, werden nicht committet)
+releases/
+
+# Release-Bau: Werkzeuge, Staging, ARM64-Rootfs
+.tools/
+.tools-deb/
+.tools-proot/
+.apt-arm64/
+.appdir/
+.arm64-root/
+.stage/
+.rhome/
+bin2/

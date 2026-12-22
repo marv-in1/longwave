@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.2.0 – 22.12.2026
+
+### New: „Now Playing“ tab
+- New sidebar entry below „Recently Played“: current track from the
+  stream metadata (ICY/Shoutcast via GStreamer tag signal), station info
+  with logo/favicon and playback state, and the last three tracks of the
+  current session (auto-updating, newest first).
+- Quick controls in the tab: Play, Pause, Stop (explicit intents).
+- Friendly placeholder instead of an error when a station sends no
+  metadata; fully translated (German + English, KI18n workflow).
+
+### Fixes
+- Player: leaving pause via Stop now emits `stateChanged` – QML bindings
+  and MPRIS PlaybackStatus previously stayed on „Paused“ although the
+  pipeline was stopped (found by the new UI test).
+
 ## v0.1.0 – 23.12.2026
 
 First public release. Longwave is a KDE-native internet radio player

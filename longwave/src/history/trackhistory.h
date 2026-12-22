@@ -17,6 +17,7 @@
 
 #include <QAbstractListModel>
 #include <QString>
+#include <QVariantList>
 #include <QVector>
 
 #include "../player/gstplayer.h"
@@ -29,6 +30,9 @@ class TrackHistoryModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(QString error READ error NOTIFY errorChanged)
+    // Tracks der laufenden App-Sitzung (neueste zuerst, max. 3) für die
+    // „Jetzt läuft“-Seite; aktualisiert sich automatisch mit der Historie.
+    Q_PROPERTY(QVariantList sessionTracks READ sessionTracks NOTIFY sessionTracksChanged)
 
 public:
     enum Roles {
@@ -45,6 +49,8 @@ public:
 
     [[nodiscard]] int count() const;
     [[nodiscard]] QString error() const;
+    // Neueste zuerst, maximal 3, nur Einträge ab App-Start („diese Sitzung“)
+    [[nodiscard]] QVariantList sessionTracks() const;
 
     [[nodiscard]] int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     [[nodiscard]] QVariant data(const QModelIndex &index, int role) const override;
@@ -59,6 +65,7 @@ public:
 Q_SIGNALS:
     void countChanged();
     void errorChanged(const QString &error);
+    void sessionTracksChanged();
 
 private Q_SLOTS:
     void onTrackChanged(const Track &track);
@@ -73,6 +80,7 @@ private:
     void handleTrackStart(const Track &track);
     void commitPending(qint64 endedAtMs);
     void load();
+    void updateSessionTracks();
     void setError(const QString &error);
     [[nodiscard]] int maxEntries() const;
 
@@ -81,4 +89,6 @@ private:
     Track m_pending;
     QVector<HistoryRow> m_entries;
     QString m_error;
+    QVariantList m_sessionTracks;
+    qint64 m_sessionStartedAt = 0;
 };

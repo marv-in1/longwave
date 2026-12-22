@@ -261,3 +261,107 @@ Einrichtung nach KDE-Standard (KI18n + ECM-Workflow):
   Release-Commit statt der 74 lokalen Commits); `Messages.sh` verliert per API-Push das
   Exec-Bit (ggf. `chmod +x` nach Clone). Lokale Commits tragen den Autor
   „Longwave Night-Autopilot <autopilot@longwave.invalid>".
+
+## Release-Pakete v0.1.0 (Abschlussphase, 23.12.2026)
+Ziel: je Architektur (x86-64, ARM64) ein DEB und ein AppImage, lokal unter `releases/`.
+Wichtigster Fix vorab: das QML-Modul lag unter einem Ressourcen-Präfix außerhalb des
+Standard-Suchpfads (`/org/kde/longwave`) und war NUR dank der qt.conf des Build-Ordners
+auffindbar – installierte Pakete wären kaputt gewesen. Jetzt Standard-Präfix `/qt/qml`,
+die installierte App läuft überall ohne qt.conf (Standalone-Test grün).
+
+### x86-64 (nativ, KDE neon / Qt 6.12 – das System-Update ist eingespielt)
+- **DEB** (`releases/longwave_0.1.0_amd64.deb`, 230 KB): CPack/DEB mit
+  `CPACK_DEBIAN_PACKAGE_SHLIBDEPS` (Auflösung über dpkg-shlibdeps auf die Neon-Runtime-Pakete:
+  qt6-base >= 6.12.0, qt6-declarative, kf6-kconfig/kcoreaddons/ki18n, libgstreamer-1.0-0,
+  libgstreamer-plugins-base1.0-0, libc6 …) plus explizite QML-Modul-/Style-Pakete
+  (qml6-module-qtquick*, kf6-kirigami, kf6-qqc2-desktop-style), Recommends:
+  gstreamer1.0-plugins-good (HTTP/ICY) + gstreamer1.0-libav (Decoder).
+  Inhalt: /usr/bin/longwave, desktop, metainfo, hicolor-Icon, de-Locale.
+  Verifikation: `dpkg-deb -I` (Metadaten korrekt), `apt-get install -s` **löst sauber auf,
+  installiert 1 neu, 0 fehlende Abhängigkeiten** (root-frei maximal prüfbar; echtes
+  `apt install` braucht root – auf diesem System ist jedes Depends-Paket bereits vorhanden),
+  Extraktion (`dpkg-deb -x`) + Start offscreen 12 s stabil, keine neuen Warnungen.
+- **AppImage** (`releases/Longwave-0.1.0-x86_64.AppImage`, 76 MB): linuxdeploy +
+  linuxdeploy-plugin-qt + appimagetool (offizielle Continuous-Builds, in `.tools/` geladen,
+  läuft mit APPIMAGE_EXTRACT_AND_RUN ohne FUSE). AppDir via `cmake --install` (+ QML-Quellen
+  für den Import-Scan des Qt-Plugins). Gebündelt: Qt-6.12-Bibliotheken + Plugins + QML-Module
+  inkl. org.kde.kirigami, KF6-Libs, GStreamer-Kernlibs; die GStreamer-Plugins (dlopen) kommen
+  vom Zielsystem (gleiche 1.24-Version, dokumentierte Laufzeit-Voraussetzung).
+  Verifikation: AppImage startet (APPIMAGE_EXTRACT_AND_RUN, offscreen 12 s stabil, 0 Fehler).
+
+## Feature „Jetzt läuft“ (v0.2.0, 22.12.2026)
+
+Neuer Sidebar-Tab unterhalb „Zuletzt gespielt“, per lwuitest-Szenario komplett
+verifiziert (de + en, exit 0, BUG 1–3 ohne Regression):
+
+- **Aktueller Track**: Titel/„Interpret“ aus den ICY-Stream-Metadaten
+  (gleiche GStreamer-`tag`-Signal-Quelle wie Mini-Player/MPRIS, Dedup bleibt).
+- **Sender-Info**: Favicon (remote via QML-Image, gerundet, mit Radio-Fallback-
+  Icon bei fehlendem/fehlerhaftem Logo) + Sendername + Wiedergabezustand.
+- **Session-Historie**: `TrackHistoryModel::sessionTracks` (neue Property,
+  NOTIFY-aktualisiert) – die letzten drei BEENDETEN Tracks dieser App-Sitzung,
+  neueste zuerst; der laufende Track erscheint oben, nicht doppelt. Cap 3,
+  Einträge vor App-Start werden gefiltert (auch bei wiederverwendeter DB).
+- **Steuerung**: Play/Pause/Stop als explizite Intents (`player.play()/pause()`,
+  kein Toggle), Enable-Zustände pro Knopf (gestoppt: nur Play; läuft: Pause/Stop;
+  pausiert: Play/Stop).
+- **Platzhalter statt Fehler**, wenn ein Sender keine Metadaten liefert.
+- **i18n**: 13 neue/bereinigte Strings, de.po vollständig übersetzt
+  (u. a. „Jetzt läuft“, „Aktueller Track“, „Zuletzt in dieser Sitzung“);
+  65 übersetzt, 0 fuzzy, 1 bewusst unübersetzt (URL-Platzhalter).
+- **Gefundener und gefixter Player-Bug**: `stop()` aus PAUSED heraus löste
+  kein `stateChanged` aus (playing war schon false) → QML-`paused`-Bindings und
+  MPRIS blieben auf „Paused“ stehen. Fix: explizites `Q_EMIT stateChanged()`
+  bei `wasPaused`.
+- Version auf 0.2.0 gehoben (project + CPACK), CHANGELOG ergänzt.
+
+Verifikation: lwuitest neu um „NP“-Szenario erweitert (Elemente, Platzhalter,
+Knopf-Zustandsübergänge Play→Pause→Stop, Session-Cap „4 injizierte Tracks →
+genau 3 Zeilen, neueste zuerst“); de-Lauf über Staging-Install komplett
+deutsch. Gelernt fürs Testwerkzeug: Repeater-Delegates hängen nur visuell
+am Layout – Erreichbarkeit über `childItems()`, nicht `findChildren`.
+
+### ARM64 – PAUSIERT (2026-12-22, auf Wunsch; Ziel bleibt longwave_0.1.0_arm64.deb + Longwave-0.1.0-aarch64.AppImage)
+
+**Fertig aufgebaut (Wiederaufnahme ohne Neuaufbau möglich, alles lokal vorhanden):**
+- Rootfs `.arm64-root/` (Ubuntu 26.04 „resolute" arm64): 947 debs hostseitig
+  extrahiert (`dpkg-deb -x`), Versionskonflikte (linux-libc-dev, bubblewrap)
+  deterministisch gelöst, ldconfig gelaufen.
+- Synthetische dpkg-DB generiert (`.apt-arm64/dpkg-db-gen.sh`): status +
+  info/*.list + *.shlibs für 766 Pakete, `dpkg --audit` leer;
+  `dpkg-shlibdeps` im Gast end-to-end verifiziert (korrekte Deps inkl.
+  Versionsbeschränkungen, Test an /usr/bin/cmake).
+- proot 5.4.0 in `.tools-proot/` geladen. **Wichtig:** proot 5.1 (Noble)
+  übersetzt die von glibc 2.43 genutzten Syscalls statx/faccessat2 nicht –
+  die liefen unübersetzt gegen das HOST-Dateisystem (Inode-Beweis:
+  Gast-/usr/share hatte die Host-Inode). Die früheren dpkg- und
+  cmake-Fehler waren Folge dieses Bugs, keine Rootfs-Probleme.
+- ARM64-AppImage-Tools in `.tools/` (linuxdeploy, plugin-qt, appimagetool,
+  je aarch64-ELF).
+- `longwave/CMakeLists.txt`: Multiarch-Triplet jetzt dynamisch über
+  `CMAKE_CXX_LIBRARY_ARCHITECTURE` statt hartkodiert x86_64 (der ARM64-Build
+  scheiterte sonst an glibconfig.h, weil das Rootfs aarch64-linux-gnu-Verzeichnisse
+  nutzt; nativer x86-Build verhält sich unverändert).
+- `arm64-build.sh`: Build-Skript mit echten Exit-Code-Prüfungen, Logs und
+  3-fach-Retry. Stolperfallen dokumentiert: proot splittet Optionswerte an
+  Leerzeichen (Pfade also RELATIV übergeben), proot/qemu brauchen
+  `env -u LD_PRELOAD -u LD_LIBRARY_PATH` + `PROOT_NO_SECCOMP=1`.
+
+**Offener Punkt beim Pauseren:**
+- cmake-configure unter qemu-TCG: try-compile-Schritte („Check if compiler
+  accepts -pthread", ninja-Ausführung von Testbinaries) stürzen sporadisch ab
+  („Generator: build tool execution failed"); 3 Versuche scheiterten an 3
+  verschiedenen Stellen, ein früherer Lauf konfigurierte dagegen vollständig
+  durch (76 s). Keine Systematik erkennbar → Emulator-Flakiness (bereits zwei
+  weitere transiente Crashes in der Nacht: „double free", SIGABRT in perl).
+
+**Wiederaufnahme-Vorschlag:**
+1. `./arm64-build.sh` erneut starten (configure wird frisch ausgeführt; bei
+   try-compile-Crash einfach wiederholen). Robuster: configure mit
+   `-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY` und/oder `--build` mit
+   reduzierter Parallelität (-j2/-j1) – weniger gleichzeitige qemu-Prozesse.
+2. Danach wie geplant: cpack → Checks (file/dpkg-deb -f/-I) → ARM64-AppImage
+   (aarch64-linuxdeploy im Rootfs, APPIMAGE_EXTRACT_AND_RUN=1, AppDir via
+   `cmake --install` + QML-Quellen, Muster wie x86-64 in `.tools/`).
+3. Abschluss: releases/SHA256SUMS + Paket-Tabelle hier ergänzen, dann Aufräumen
+   von .arm64-root (~4 GB), .apt-arm64, .tools-deb, .tools-proot.

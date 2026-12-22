@@ -8,13 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: longwave 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/marv-in1/longwave/issues\n"
-"POT-Creation-Date: 2026-12-22 07:17+0100\n"
+"POT-Creation-Date: 2026-12-22 11:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
@@ -40,15 +40,15 @@ msgstr ""
 msgid "Invalid station: name and http(s) URL are required"
 msgstr ""
 
-#: src/player/gstplayer.cpp:233
+#: src/player/gstplayer.cpp:238
 msgid "Station cannot be streamed: no valid URL"
 msgstr ""
 
-#: src/player/gstplayer.cpp:290
+#: src/player/gstplayer.cpp:295
 msgid "Failed to set pipeline to playing"
 msgstr ""
 
-#: src/player/gstplayer.cpp:547
+#: src/player/gstplayer.cpp:567
 msgid "Unknown GStreamer error"
 msgstr ""
 
@@ -181,16 +181,68 @@ msgstr ""
 msgid "Library"
 msgstr ""
 
-#: qml/PlayerBar.qml:34
-msgid "Pause"
+#: qml/Main.qml:53 qml/NowPlayingPage.qml:21
+msgid "Now Playing"
 msgstr ""
 
-#: qml/PlayerBar.qml:34
+#: qml/NowPlayingPage.qml:91
+msgid "No station selected"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:102
+msgid "Buffering…"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:105
+msgid "Playing"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:108
+msgid "Paused"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:110
+msgid "Stopped"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:129
+msgid "Current track"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:162
+msgid "No track information available"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:163
+msgid "Nothing is playing"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:165
+msgid "This station does not provide track metadata."
+msgstr ""
+
+#: qml/NowPlayingPage.qml:166
+msgid "Select a station from the search to start listening."
+msgstr ""
+
+#: qml/NowPlayingPage.qml:180 qml/PlayerBar.qml:34
 msgid "Play"
 msgstr ""
 
-#: qml/PlayerBar.qml:50
+#: qml/NowPlayingPage.qml:191 qml/PlayerBar.qml:34
+msgid "Pause"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:201 qml/PlayerBar.qml:50
 msgid "Stop"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:218
+msgid "Recently in this session"
+msgstr ""
+
+#: qml/NowPlayingPage.qml:278
+msgid "Tracks you listened to in this session will appear here."
 msgstr ""
 
 #: qml/PlayerBar.qml:111
