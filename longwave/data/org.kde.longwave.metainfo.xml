@@ -1,0 +1,23 @@
+<!-- SPDX-FileCopyrightText: 2026 Longwave contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<!--
+    Longwave – Metainfo (AppStream), Minimalversion für M0.
+-->
+<component type="desktop-application">
+  <id>org.kde.longwave</id>
+  <name>Longwave</name>
+  <summary>Internet radio player</summary>
+  <summary xml:lang="de">Internet-Radio-Player</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>
+      Longwave is a KDE-native internet radio player built with Kirigami.
+      It is a homage to GNOME Shortwave: station discovery via the
+      community-driven radio-browser.info database, playback via GStreamer,
+      favorites and local stations in a local SQLite library.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.kde.longwave.desktop</launchable>
+  <content_rating type="oars-1.1"/>
+</component>

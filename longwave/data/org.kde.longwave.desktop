@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Longwave contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[Desktop Entry]
+Type=Application
+Name=Longwave
+GenericName=Internet Radio Player
+Comment=KDE-native internet radio player, homage to GNOME Shortwave
+Comment[de]=KDE-nativer Internet-Radio-Player, Hommage an GNOME Shortwave
+Exec=longwave
+Icon=org.kde.longwave
+Terminal=false
+Categories=Audio;AudioVideo;Network;Player;
+Keywords=radio;internet;stream;music;player;shortwave;longwave;
+SingleMainWindow=true
+StartupWMClass=longwave

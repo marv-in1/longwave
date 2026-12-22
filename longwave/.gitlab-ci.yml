@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Longwave contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# NUR LOKALE CI-KONFIGURATION – kein Remote, kein Runner, kein Push.
+# Dokumentiert die geplante Pipeline für später (entsprechend M0-Vorgabe:
+# „CI-Grundlage nur als lokale Konfigurationsdatei").
+
+stages:
+  - build
+
+build:app:
+  stage: build
+  image: kdeorg/ci-qt6-linux:latest
+  script:
+    - cmake -B build -S .
+    - cmake --build build -j$(nproc)

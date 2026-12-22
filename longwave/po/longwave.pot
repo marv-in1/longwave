@@ -1,0 +1,237 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Longwave contributors
+# This file is distributed under the same license as the longwave package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: longwave 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/marv-in1/longwave/issues\n"
+"POT-Creation-Date: 2026-12-22 07:17+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/main.cpp:54 qml/Main.qml:10 qml/Main.qml:31
+msgid "Longwave"
+msgstr ""
+
+#: src/main.cpp:56
+msgid "Internet radio player"
+msgstr ""
+
+#: src/main.cpp:60
+msgid ""
+"This project is a KDE-native homage to GNOME Shortwave; concepts were ported "
+"under GPL-3.0-or-later."
+msgstr ""
+
+#: src/library/librarymodel.cpp:15
+msgid "Library database error: %1"
+msgstr ""
+
+#: src/library/librarymodel.cpp:143
+msgid "Invalid station: name and http(s) URL are required"
+msgstr ""
+
+#: src/player/gstplayer.cpp:233
+msgid "Station cannot be streamed: no valid URL"
+msgstr ""
+
+#: src/player/gstplayer.cpp:290
+msgid "Failed to set pipeline to playing"
+msgstr ""
+
+#: src/player/gstplayer.cpp:547
+msgid "Unknown GStreamer error"
+msgstr ""
+
+#: src/radiobrowser/client.cpp:162
+msgid "No radio-browser server reachable"
+msgstr ""
+
+#: src/radiobrowser/client.cpp:196
+msgid "Not connected to a radio-browser server yet"
+msgstr ""
+
+#: src/radiobrowser/client.cpp:239
+msgid "Search failed: %1"
+msgstr ""
+
+#: qml/FilterSheet.qml:25 qml/SearchPage.qml:21
+msgid "Filters"
+msgstr ""
+
+#: qml/FilterSheet.qml:33
+msgid "Country"
+msgstr ""
+
+#: qml/FilterSheet.qml:39
+msgid "e.g. Germany"
+msgstr ""
+
+#: qml/FilterSheet.qml:43
+msgid "Language"
+msgstr ""
+
+#: qml/FilterSheet.qml:49
+msgid "e.g. English"
+msgstr ""
+
+#: qml/FilterSheet.qml:53
+msgid "Tag"
+msgstr ""
+
+#: qml/FilterSheet.qml:59
+msgid "e.g. jazz, news, pop"
+msgstr ""
+
+#: qml/FilterSheet.qml:67
+msgid "Reset"
+msgstr ""
+
+#: qml/FilterSheet.qml:77
+msgid "Apply"
+msgstr ""
+
+#: qml/HistoryPage.qml:12 qml/Main.qml:48
+msgid "Recently Played"
+msgstr ""
+
+#: qml/HistoryPage.qml:17
+msgid "Clear"
+msgstr ""
+
+#: qml/HistoryPage.qml:18
+msgid "Delete the entire track history"
+msgstr ""
+
+#: qml/HistoryPage.qml:93
+msgid "Nothing played yet"
+msgstr ""
+
+#: qml/HistoryPage.qml:94
+msgid "Played tracks of your radio stations will appear here."
+msgstr ""
+
+#: qml/HistoryPage.qml:103
+msgid "History database error"
+msgstr ""
+
+#: qml/LibraryPage.qml:11
+msgctxt "Page title: the collection of favorite and local stations"
+msgid "Library"
+msgstr ""
+
+#: qml/LibraryPage.qml:16
+msgid "Add Station"
+msgstr ""
+
+#: qml/LibraryPage.qml:17
+msgid "Add a custom local station by URL"
+msgstr ""
+
+#: qml/LibraryPage.qml:45
+msgid "No favorites yet"
+msgstr ""
+
+#: qml/LibraryPage.qml:47
+msgid "Star stations in the search page, or add a local station by URL."
+msgstr ""
+
+#: qml/LibraryPage.qml:52
+msgid "Search Stations"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:20
+msgid "Add Local Station"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:28
+msgid "Name"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:34
+msgid "e.g. My Private Stream"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:38
+msgid "Stream URL"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:44
+msgid "https://example.org/stream.mp3"
+msgstr ""
+
+#: qml/LocalStationDialog.qml:52
+msgid "Add"
+msgstr ""
+
+#: qml/Main.qml:38 qml/SearchPage.qml:11
+msgid "Search"
+msgstr ""
+
+#: qml/Main.qml:43
+msgid "Library"
+msgstr ""
+
+#: qml/PlayerBar.qml:34
+msgid "Pause"
+msgstr ""
+
+#: qml/PlayerBar.qml:34
+msgid "Play"
+msgstr ""
+
+#: qml/PlayerBar.qml:50
+msgid "Stop"
+msgstr ""
+
+#: qml/PlayerBar.qml:111
+msgid "Unmute"
+msgstr ""
+
+#: qml/PlayerBar.qml:111
+msgid "Mute"
+msgstr ""
+
+#: qml/PlayerBar.qml:132
+#, javascript-format
+msgid "Volume: %1%"
+msgstr ""
+
+#: qml/SearchPage.qml:22
+msgid "Filter stations by country, language or tag"
+msgstr ""
+
+#: qml/SearchPage.qml:95
+msgid "No stations found"
+msgstr ""
+
+#: qml/SearchPage.qml:96
+msgid "Check your internet connection."
+msgstr ""
+
+#: qml/SearchPage.qml:97
+msgid "Try a different search term or fewer filters."
+msgstr ""
+
+#: qml/SearchPage.qml:102
+msgid "Retry"
+msgstr ""
+
+#: qml/StationDelegate.qml:50
+msgid "kbit/s"
+msgstr ""
+
+#: qml/StationDelegate.qml:92
+msgid "%1 vote"
+msgid_plural "%1 votes"
+msgstr[0] ""
+msgstr[1] ""

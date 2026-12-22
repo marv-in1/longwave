@@ -1,0 +1,20 @@
+# Upstream-Referenz (fremdes Repo, nicht committen)
+Shortwave/
+
+# Root-freier Bootstrap (Groß: .debs + sysroot; Skripte selbst werden committet)
+.bootstrap/debs/
+.bootstrap/sysroot/
+
+# Builds & Test-Heimat (XDG-Umleitung)
+build/
+.testhome/
+
+# Editor/IDE
+.kdev4/
+*.kdev4
+*.swp
+*.log
+
+# Sonstiges
+*.bak
+.directory
