@@ -243,3 +243,21 @@ Einrichtung nach KDE-Standard (KI18n + ECM-Workflow):
   Stimmen; komplette deutsche Uebersetzung (52 Strings, 1 bewusster URL-Fallback). Verifiziert:
   de-Lauf komplett deutsch ohne Mischzustaende, en-Lauf komplett englisch, Pluralregel ok,
   lwprobe exit 0, offscreen stabil.
+
+## Veröffentlichung GitHub (Abschlussphase)
+- **Remote:** `origin` → https://github.com/marv-in1/longwave (Repo bestand bereits mit
+  Initial-Commit/LICENSE).
+- **Push:** über die GitHub-Anbindung (App-Connector) als Release-Commit `caec1d7` auf `main`:
+  alle 47 getrackten Dateien (267 KB) – App (longwave/, inkl. po/de), Doku (ANALYSE/STATUS/
+  ENTSCHEIDUNGEN/CHANGELOG/README/LICENSE), Bootstrap-Skripte, .gitignore. Keine Build-Ordner,
+  keine Sysroot-/Deb-Reste, keine lokalen Pfade (env.sh pfadunabhängig, ENTSCHEIDUNGEN bereinigt).
+- **Remote-Verifikation:** Root-Listing (9 Einträge), Commit-Liste (v0.1.0-Commit auf Initial),
+  README.md und po/de/longwave.po inhaltlich abgerufen und geprüft – alles sauber draußen.
+- **Tag v0.1.0:** lokal als annotated tag auf dem Release-Commit gesetzt. Die Connector-API kann
+  keine Git-Tags/Refs anlegen – auf GitHub fehlt daher der Tag-Ref bis zum Nachziehen:
+  `git push origin main v0.1.0` (sobald ein Credential existiert) oder „Create release" in der
+  GitHub-UI auf dem Commit caec1d7.
+- **Bekannte Lücken:** Remote enthält die Milestone-Historie nur als CHANGELOG (ein
+  Release-Commit statt der 74 lokalen Commits); `Messages.sh` verliert per API-Push das
+  Exec-Bit (ggf. `chmod +x` nach Clone). Lokale Commits tragen den Autor
+  „Longwave Night-Autopilot <autopilot@longwave.invalid>".
