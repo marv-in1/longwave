@@ -121,8 +121,12 @@ QQC2.ToolBar {
         QQC2.Slider {
             objectName: "volumeSlider"
 
+            // Konvergente UI: Auf schmalen Displays (Handy) bleibt der
+            // Slider Platz für Sendername/Titel; dort ist die Lautstärke
+            // über den Mute-Knopf erreichbar. Schwellwert wie in Main.qml.
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: Kirigami.Units.gridUnit * 6
+            visible: bar.width >= 600
             from: 0.0
             to: 1.0
             value: player.volume

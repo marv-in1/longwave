@@ -6,7 +6,7 @@
 
 cmake_minimum_required(VERSION 3.21)
 
-project(longwave VERSION 0.2.0 LANGUAGES CXX)
+project(longwave VERSION 0.3.0 LANGUAGES CXX)
 
 set(KF_MIN_VERSION "6.0.0")
 set(QT_MIN_VERSION "6.5.0")
@@ -140,7 +140,7 @@ ki18n_install(po)
 # --- Release-Pakete (CPack/DEB) ---
 set(CPACK_GENERATOR "DEB")
 set(CPACK_PACKAGE_NAME "longwave")
-set(CPACK_PACKAGE_VERSION "0.2.0")
+set(CPACK_PACKAGE_VERSION "0.3.0")
 set(CPACK_PACKAGE_VENDOR "Longwave contributors")
 set(CPACK_PACKAGE_CONTACT "Longwave contributors <https://github.com/marv-in1/longwave>")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY

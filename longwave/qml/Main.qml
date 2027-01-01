@@ -15,6 +15,15 @@ Kirigami.ApplicationWindow {
     minimumWidth: Kirigami.Units.gridUnit * 18
     minimumHeight: Kirigami.Units.gridUnit * 22
 
+    // Konvergente UI (Handy/Tablet/Desktop): Bei breiten Fenstern (>= 600 dp,
+    // Tablet/Desktop) liegt der Drawer als Sidebar im PageRow (BUG-2-sicher,
+    // Margin 0, Footer komplett sichtbar). Bei schmalen Fenstern (Handy) wird
+    // der Drawer stattdessen ein modaler Overlay mit Hamburger-Menü – der
+    // classic mobile Pattern; Inhalt und Footer werden nicht verschoben.
+    // Qt-Quick-Breiten sind device-unabhängige Pixel (dp), deshalb ist der
+    // Schwellwert in dp aussagekräftig (Handy ~360-500 dp, Tablet ab ~600 dp).
+    property bool wideLayout: width >= 600
+
     // Direktes Objekt statt Component: vermeidet die offscreen-Warnung
     // „Created graphical object was not placed in the graphics scene"
     pageStack.initialPage: SearchPage {}
@@ -25,12 +34,14 @@ Kirigami.ApplicationWindow {
     // dieselbe Breite nach links aus dem Fenster (BUG 2: Mini-Player-
     // Text und Play-Knopf abgeschnitten). Mit leftSidebar ist der Margin 0
     // und der Footer liegt komplett sichtbar unten.
-    pageStack.leftSidebar: globalDrawer
+    pageStack.leftSidebar: wideLayout ? globalDrawer : null
 
     globalDrawer: Kirigami.GlobalDrawer {
+        objectName: "appDrawer"
+
         title: i18n("Longwave")
         // Desktop: Sidebar, mobil: Hamburger-Menü (Kirigami wählt automatisch)
-        modal: false
+        modal: !wideLayout
         collapsible: true
 
         actions: [

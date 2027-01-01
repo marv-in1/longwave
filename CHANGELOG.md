@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 – 22.12.2026
+
+### Convergent UI: phones and tablets
+- The app now adapts to narrow (mobile) and wide (tablet/desktop) windows:
+  below 600 dp the navigation drawer becomes a modal overlay with a
+  hamburger menu instead of a docked sidebar; above that, the desktop
+  sidebar behaviour is kept (Bug-2-safe).
+- The mini-player hides the volume slider on narrow windows (mute stays
+  reachable); the Now Playing tab keeps its controls fully rendered.
+- Verified by a new lwuitest mobile scenario (380x640 dp window).
+
 ## v0.2.0 – 22.12.2026
 
 ### New: „Now Playing“ tab

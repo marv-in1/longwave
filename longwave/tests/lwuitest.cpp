@@ -576,10 +576,49 @@ int main(int argc, char *argv[])
                 std::fprintf(stderr, "[lwuitest] QML-Fehler/Warnungen: %d\n", qmlErrors);
                 ok = false;
             }
+            std::fprintf(stderr, "[lwuitest] Desktop-Phase: ok=%s\n", ok ? "true" : "false");
 
-            rc = ok ? 0 : 2;
-            std::fprintf(stderr, "[lwuitest] fertig: ok=%s\n", ok ? "true" : "false");
-            app.exit(rc);
+            // --- MOBILES Szenario: schmales Fenster (Handy, ~380x640 dp) ---
+            window->resize(380, 640);
+            QTimer::singleShot(600, &app, [&]() {
+                // Drawer: modaler Overlay statt Sidebar im PageRow
+                auto *drawer = window->findChild<QObject *>(QStringLiteral("appDrawer"));
+                const bool drawerOk = drawer && drawer->property("modal").toBool();
+
+                // PlayerBar: Lautstärkeslider versteckt, Balken im Fenster
+                auto *slider = window->findChild<QQuickItem *>(QStringLiteral("volumeSlider"));
+                const bool sliderHidden = slider && !slider->isVisible();
+                auto *bar = window->findChild<QQuickItem *>(QStringLiteral("playerBar"));
+                bool barInside = false;
+                if (bar) {
+                    const QPointF scenePos = bar->mapToScene(QPointF(0, 0));
+                    const QRectF barRect(scenePos, QSizeF(bar->width(), bar->height()));
+                    barInside = barRect.top() >= 0 && barRect.bottom() <= window->height()
+                                && barRect.left() >= 0 && barRect.right() <= window->width();
+                }
+
+                // NowPlayingPage bei schmaler Breite: Steuerung noch gerendert
+                nowPlayingPage->setWidth(380);
+                nowPlayingPage->setHeight(640);
+                auto *npPlayMobile = nowPlayingPage->findChild<QQuickItem *>(
+                    QStringLiteral("nowPlayingPlayButton"));
+                const bool npMobileOk = npPlayMobile && npPlayMobile->isVisible()
+                                        && npPlayMobile->width() > 0 && npPlayMobile->height() > 0;
+
+                ok = ok && drawerOk && sliderHidden && barInside && npMobileOk;
+                std::fprintf(stderr,
+                             "[lwuitest] MOBIL: DrawerModal=%s SliderVersteckt=%s BarImFenster=%s NP-Knoepfe=%s\n",
+                             drawerOk ? "ja" : "FEHLER",
+                             sliderHidden ? "ja" : "FEHLER",
+                             barInside ? "ja" : "FEHLER",
+                             npMobileOk ? "ja" : "FEHLER");
+                if (qmlErrors > 0) {
+                    ok = false;
+                }
+                rc = ok ? 0 : 2;
+                std::fprintf(stderr, "[lwuitest] fertig: ok=%s\n", ok ? "true" : "false");
+                app.exit(rc);
+            });
         });
     });
 

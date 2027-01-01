@@ -289,6 +289,24 @@ die installierte App läuft überall ohne qt.conf (Standalone-Test grün).
   vom Zielsystem (gleiche 1.24-Version, dokumentierte Laufzeit-Voraussetzung).
   Verifikation: AppImage startet (APPIMAGE_EXTRACT_AND_RUN, offscreen 12 s stabil, 0 Fehler).
 
+## Mobile/Tablet-Support – konvergente UI (v0.3.0, 22.12.2026)
+
+- **Adaptives Drawer-Verhalten** (Main.qml): `wideLayout` (>= 600 dp) steuert
+  `pageStack.leftSidebar` (Desktop/Tablet: Sidebar im PageRow, BUG-2-sicher)
+  versus `globalDrawer.modal` (Handy: modaler Overlay + Hamburger-Menü).
+  Qt-Quick-Breiten sind dp; Schwellwert 600 dp: Handy ~360-500 dp,
+  Tablet/Desktop ab ~600 dp.
+- **PlayerBar** (PlayerBar.qml): Lautstärkeslider nur bei >= 600 dp sichtbar
+  (auf dem Handy bleibt Platz für Sendername/Titel; Mute bleibt erreichbar).
+- **NowPlayingPage** war bereits adaptiv (Math.min-Spalte) – im mobilen
+  Test verifiziert (Knöpfe rendern bei 380 dp).
+- **lwuitest** um mobiles Szenario erweitert: Fenster auf 380x640 verkleinert,
+  prüft DrawerModal, SliderVersteckt, PlayerBar im Fenster, NP-Knöpfe;
+  Desktop-Phase (1000x675) bleibt unverändert grün (kein Regression).
+- Version 0.2.0 -> 0.3.0. Hinweis fürs Packaging: Mobile-Geräte (Phosh,
+  Ubuntu Touch o. ä.) nutzen die vorhandenen DEB/AppImage; ein Flatpak
+  wäre der distrounabhängige Weg (bei Bedarf als eigener Schritt).
+
 ## Feature „Jetzt läuft“ (v0.2.0, 22.12.2026)
 
 Neuer Sidebar-Tab unterhalb „Zuletzt gespielt“, per lwuitest-Szenario komplett
