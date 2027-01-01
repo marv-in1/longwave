@@ -289,7 +289,7 @@ die installierte App läuft überall ohne qt.conf (Standalone-Test grün).
   vom Zielsystem (gleiche 1.24-Version, dokumentierte Laufzeit-Voraussetzung).
   Verifikation: AppImage startet (APPIMAGE_EXTRACT_AND_RUN, offscreen 12 s stabil, 0 Fehler).
 
-## Mobile/Tablet-Support – konvergente UI (v0.3.0, 22.12.2026)
+## Mobile/Tablet-Support – konvergente UI (v0.3.0, 01.01.2027)
 
 - **Adaptives Drawer-Verhalten** (Main.qml): `wideLayout` (>= 600 dp) steuert
   `pageStack.leftSidebar` (Desktop/Tablet: Sidebar im PageRow, BUG-2-sicher)

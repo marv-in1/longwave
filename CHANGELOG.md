@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.3.0 – 22.12.2026
+## v0.3.0 – 01.01.2027
 
 ### Convergent UI: phones and tablets
 - The app now adapts to narrow (mobile) and wide (tablet/desktop) windows:
