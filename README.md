@@ -104,4 +104,4 @@ community for maintaining the open station database.
 
 [GPL-3.0-or-later](LICENSE) – the same license as GNOME Shortwave.
 
-Copyright 2026 Longwave contributors.
+Copyright 2027 Longwave contributors.
